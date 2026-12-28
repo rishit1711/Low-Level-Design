@@ -22,93 +22,91 @@ class Product {
     }
 }
 
+class CartItem {
+    private final Product product;
+    private int quantity; // Removed 'final' so quantity can be updated
 
-    class CartItem{
-        private final Product product;
-        private final int quantity;
-
-        public CartItem(Product product, int quantity) {
-            this.product = product;
-            this.quantity = quantity;
-        }
-
-        public Product getProduct() {
-            return product;
-        }
-
-        public int getQuantity() {
-            return quantity;
-        }
-        public int addQuanity(int quantity){
-            quantity+=quantity;
-        }
+    public CartItem(Product product, int quantity) {
+        this.product = product;
+        this.quantity = quantity;
     }
 
-    class ShoppingCart{   // it has a Task of adding,deleting products in the cart
-        private final List<CartItem> items=new ArrayList<>();
-
-        public void addProduct(Product product){
-            for(CartItem item : items){
-                if(item.getProduct().getName().equals(product)){
-                    item.addQuanity(quantity);
-                    return;
-                }
-                else items.add(new CartItem(product,quantity));
-            }
-        }
-
-        public void deleteProduct(String productName){
-            items.removeIf(cartItem -> cartItem.getProduct().getName().equals(productName));
-
-        }
-        public List<CartItem> getItems() {
-            return Collections.unmodifiableList(items);
-        }
+    public Product getProduct() {
+        return product;
     }
 
-    class CartCalculator{
-        private static final double GST_RATE = 0.18;
-        public double calculateSubtotal(ShoppingCart cart) {
-            double subtotal = 0;
-            for (CartItem item : cart.getItems()) {
-                subtotal += item.getProduct().getPrice() * item.getQuantity();
-            }
-            return subtotal;
-        }
-
-        public double calculateFinalTotal(ShoppingCart cart, String couponCode) {
-            double amount = calculateSubtotal(cart);
-            if ("SAVE10".equals(couponCode)) {
-                amount *= 0.90;
-            }
-            return amount + (amount * GST_RATE);
-        }
-
+    public int getQuantity() {
+        return quantity;
     }
-     class ShoppingCartDB{
-        public void save(ShoppingCart cart){
-            // Database Logic
 
-            System.out.println("Cart Saved into Database");
+    public void addQuantity(int quantity) {
+        this.quantity += quantity;
+    }
+}
+
+class ShoppingCart {
+    private final List<CartItem> items = new ArrayList<>();
+
+    public void addProduct(Product product, int quantity) {
+        for (CartItem item : items) {
+            // Compare String to String
+            if (item.getProduct().getName().equals(product.getName())) {
+                item.addQuantity(quantity);
+                return;
+            }
         }
+        // Add outside the loop if not found
+        items.add(new CartItem(product, quantity));
+    }
 
-     }
+    public void deleteProduct(String productName) {
+        items.removeIf(cartItem -> cartItem.getProduct().getName().equals(productName));
+    }
+
+    public List<CartItem> getItems() {
+        return Collections.unmodifiableList(items);
+    }
+}
+
+class CartCalculator {
+    private static final double GST_RATE = 0.18;
+
+    public double calculateSubtotal(ShoppingCart cart) {
+        double subtotal = 0;
+        for (CartItem item : cart.getItems()) {
+            subtotal += item.getProduct().getPrice() * item.getQuantity();
+        }
+        return subtotal;
+    }
+
+    public double calculateFinalTotal(ShoppingCart cart, String couponCode) {
+        double amount = calculateSubtotal(cart);
+        if ("SAVE10".equals(couponCode)) {
+            amount *= 0.90;
+        }
+        return amount + (amount * GST_RATE);
+    }
+}
+
+class ShoppingCartDB {
+    public void save(ShoppingCart cart) {
+        // Database Logic
+        System.out.println("Cart Saved into Database");
+    }
+}
 
 public class SRP {
-
     public static void main(String[] args) {
-        ShoppingCart cart=new ShoppingCart();
-        cart.addProduct(new Product("Harpic",100));
-        cart.addProduct(new Product("Kitkat",100));
-        CartCalculator cartCalculator=new CartCalculator();
-        cartCalculator.calculateSubtotal(cart);
-        cartCalculator.calculateFinalTotal(cart,"SAVE10");
-        ShoppingCartDB repo=new ShoppingCartDB();
+        ShoppingCart cart = new ShoppingCart();
+        cart.addProduct(new Product("Harpic", 100), 2);
+        cart.addProduct(new Product("Kitkat", 100), 1);
+
+        CartCalculator cartCalculator = new CartCalculator();
+        System.out.println("Subtotal: " + cartCalculator.calculateSubtotal(cart));
+        System.out.println("Final Total: " + cartCalculator.calculateFinalTotal(cart, "SAVE10"));
+
+        ShoppingCartDB repo = new ShoppingCartDB();
         repo.save(cart);
-
-
         System.out.println("EXIT..");
-
     }
-
 }
